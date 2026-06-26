@@ -1,0 +1,23 @@
+# Python
+__pycache__/
+*.py[cod]
+
+# Local FFmpeg downloads and extracted files
+ffmpeg-release-essentials.zip
+ffmpeg-extracted/
+tmp/
+
+# Bundled FFmpeg binaries are large; provide them via Releases or rebuild locally.
+portable-folder-version/bin/*.exe
+onefile-version/bin/*.exe
+
+# PyInstaller output
+portable-folder-version/build/
+portable-folder-version/dist/
+portable-folder-version/*.spec
+onefile-version/build/
+onefile-version/dist/
+onefile-version/*.spec
+
+# Local app/cache artifacts
+*.log
