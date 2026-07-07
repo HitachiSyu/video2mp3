@@ -27,6 +27,8 @@ The app is designed for non-server local use. Video files are processed on the u
 - The UI has a fixed minimum window size to avoid layout collapse.
 - The app icon is set from `assets/video2mp3.ico`.
 - Checkbox styling uses `assets/check.svg`.
+- `scripts/setup-ffmpeg.ps1` prepares FFmpeg automatically for new machines.
+- Built executables should be shared through GitHub Releases, not committed into normal Git history.
 
 ## Technical Stack
 
@@ -48,33 +50,55 @@ Not confirmed:
 - Minimum supported Windows version: 未确认
 - Exact FFmpeg build vendor/source used by the local binaries: 未确认
 
+## New Machine Setup
+
+For a new Windows device or a fresh Codex workspace:
+
+```powershell
+git clone https://github.com/HitachiSyu/video2mp3.git
+cd video2mp3
+python -m pip install -r requirements.txt
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts\setup-ffmpeg.ps1
+python -m py_compile src\video_tool_app.py
+python src\video_tool_app.py --smoke-test
+python src\video_tool_app.py --self-test
+```
+
+Expected `--self-test` result:
+
+```text
+ok
+```
+
 ## Repository Structure
 
 ```text
 .
-├── AGENTS.md
-├── README.md
-├── assets/
-│   ├── check.svg
-│   ├── video2mp3.ico
-│   └── video2mp3.png
-├── docs/
-│   ├── DEVELOPMENT.md
-│   ├── HANDOVER.md
-│   └── RELEASE.md
-├── onefile-version/
-│   ├── README.md
-│   ├── bin/
-│   │   └── .gitkeep
-│   └── build-onefile.ps1
-├── portable-folder-version/
-│   ├── README.md
-│   ├── bin/
-│   │   └── .gitkeep
-│   ├── build-portable.ps1
-│   └── launch.bat
-└── src/
-    └── video_tool_app.py
+|-- AGENTS.md
+|-- README.md
+|-- assets/
+|   |-- check.svg
+|   |-- video2mp3.ico
+|   `-- video2mp3.png
+|-- docs/
+|   |-- DEVELOPMENT.md
+|   |-- HANDOVER.md
+|   `-- RELEASE.md
+|-- onefile-version/
+|   |-- README.md
+|   |-- bin/
+|   |   `-- .gitkeep
+|   `-- build-onefile.ps1
+|-- portable-folder-version/
+|   |-- README.md
+|   |-- bin/
+|   |   `-- .gitkeep
+|   |-- build-portable.ps1
+|   `-- launch.bat
+|-- scripts/
+|   `-- setup-ffmpeg.ps1
+`-- src/
+    `-- video_tool_app.py
 ```
 
 Generated folders such as `build/`, `dist/`, and PyInstaller `.spec` files may exist locally, but are ignored by Git.
@@ -104,14 +128,14 @@ Generated folders such as `build/`, `dist/`, and PyInstaller `.spec` files may e
 
 ## Design Decisions
 
-- **Single main source file**: The project is intentionally small, and most logic lives in `src/video_tool_app.py`.
-- **Two package variants kept**: The user wanted to compare practical differences between fast startup portable folder builds and convenient one-file builds.
-- **Default Japanese UI**: README is Japanese, so the app now starts in Japanese by default.
-- **Language switcher in the top-right**: Language switching updates existing widgets instead of rebuilding the window.
-- **No hardware encoding for now**: It was removed because detected encoder availability and file-size/quality tradeoffs were confusing for this simple app.
-- **FFmpeg bundled per build variant**: Build scripts expect FFmpeg binaries in each variant's `bin` folder.
-- **Do not track large FFmpeg binaries**: `.gitignore` excludes `portable-folder-version/bin/*.exe` and `onefile-version/bin/*.exe`.
-- **Output estimation is approximate**: It uses source size, duration, selected preset ratio, fast mode multiplier, and audio option. It is not a real encode preview.
+- Single main source file: most logic lives in `src/video_tool_app.py`.
+- Two package variants kept: portable folder for faster startup, one-file EXE for easy copying.
+- Default Japanese UI: README is Japanese, so the app starts in Japanese by default.
+- Language switcher in the top-right: language switching updates existing widgets instead of rebuilding the window.
+- No hardware encoding for now: it was removed because detected encoder availability and file-size/quality tradeoffs were confusing for this simple app.
+- FFmpeg is prepared by script and bundled per build variant.
+- Do not track large FFmpeg binaries: `.gitignore` excludes `portable-folder-version/bin/*.exe` and `onefile-version/bin/*.exe`.
+- Output estimation is approximate and is not a real encode preview.
 
 ## Dependencies And Environment
 
@@ -125,6 +149,13 @@ Required for packaging:
 
 - PyInstaller
 - FFmpeg and FFprobe copied into each package variant's `bin` folder
+
+Recommended setup:
+
+```powershell
+python -m pip install -r requirements.txt
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts\setup-ffmpeg.ps1
+```
 
 Search order for FFmpeg tools, based on `find_tool()`:
 
@@ -157,15 +188,14 @@ portable-folder-version/dist/Video2MP3/
 
 Moving only `Video2MP3.exe` from the portable folder build will not work.
 
-## Git State At Handoff Document Creation
+## Git State Notes
 
-Observed before creating these docs:
+Observed during handoff work:
 
 - Branch: `master`
 - Remote: `origin https://github.com/HitachiSyu/video2mp3.git`
-- Working tree: clean
 
-After creating or updating handoff docs, `git status --short` should show these documentation changes.
+Use `git status --short` before making changes.
 
 ## Do Not Commit
 
@@ -184,13 +214,14 @@ Do not commit:
 - `ffmpeg-release-essentials.zip`
 - `ffmpeg-extracted/`
 - `tmp/`
+- `tmp/ffmpeg-setup/`
 - `__pycache__/`
 - `*.pyc`
 - `*.log`
+- release zips or copied release EXE files
 
 ## Known Issues / Risks
 
-- README files displayed as mojibake in one PowerShell read during handoff preparation. Whether the files are stored with the wrong encoding or only displayed with the wrong terminal encoding is 未确认.
 - No automated GUI screenshot regression test exists.
 - No unit tests exist.
 - Output-size estimation is approximate and may differ significantly from actual FFmpeg output.
@@ -213,11 +244,11 @@ Recent user-driven changes before this handoff:
 - Converted UI default language to Japanese.
 - Added runtime language switching for Japanese, Chinese, and English.
 - Removed the default-looking shadow/dropdown button style from the language combo box.
+- Added `scripts/setup-ffmpeg.ps1` for reproducible FFmpeg setup on new machines.
 
 ## Future TODO
 
-- Confirm and fix README file encoding if mojibake is present in actual files.
-- Add a `requirements.txt` or `pyproject.toml` for reproducible setup.
+- Pin dependency versions in `requirements.txt` if fully reproducible builds become necessary.
 - Add automated tests for command generation and language switching.
 - Consider a screenshot-based UI smoke test if Playwright/Qt tooling is introduced.
 - Document FFmpeg binary source and license obligations clearly in release notes.
@@ -231,5 +262,5 @@ Recent user-driven changes before this handoff:
 - Keep changes small and verify both package variants.
 - Do not assume ignored binaries are absent locally; check `git ls-files` to know what is tracked.
 - If touching Japanese/Chinese text, verify encoding and display in the built app, not just terminal output.
+- If setting up a fresh machine, run `scripts/setup-ffmpeg.ps1` before building.
 - If touching packaging, test both `--self-test` and `--smoke-test` on both generated executables.
-

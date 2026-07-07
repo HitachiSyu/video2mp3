@@ -34,25 +34,78 @@ Platform: Windows 11
 
 Minimum supported versions are 未确认.
 
-## Install Dependencies
+## Quick Start On A New PC
+
+Use this when moving development to another Windows device or when a future Codex session needs to recreate the environment.
+
+```powershell
+git clone https://github.com/HitachiSyu/video2mp3.git
+cd video2mp3
+python -m pip install -r requirements.txt
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts\setup-ffmpeg.ps1
+python -m py_compile src\video_tool_app.py
+python src\video_tool_app.py --smoke-test
+python src\video_tool_app.py --self-test
+```
+
+Expected `--self-test` result:
+
+```text
+ok
+```
+
+If `--self-test` reports missing tools, rerun:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts\setup-ffmpeg.ps1 -Force
+```
+
+## Install Python Dependencies
 
 No `requirements.txt` currently exists.
 
-Install runtime dependency:
+Install runtime and packaging dependencies:
 
 ```powershell
-python -m pip install PySide6
+python -m pip install -r requirements.txt
 ```
 
-Install packaging dependency:
-
-```powershell
-python -m pip install pyinstaller
-```
-
-If a future maintainer adds `requirements.txt` or `pyproject.toml`, update this section.
+`requirements.txt` currently includes PySide6 and PyInstaller.
 
 ## FFmpeg Setup
+
+Recommended setup:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts\setup-ffmpeg.ps1
+```
+
+By default the script downloads:
+
+```text
+https://www.gyan.dev/ffmpeg/builds/ffmpeg-release-essentials.zip
+```
+
+Then it copies `ffmpeg.exe` and `ffprobe.exe` to:
+
+```text
+portable-folder-version/bin/ffmpeg.exe
+portable-folder-version/bin/ffprobe.exe
+onefile-version/bin/ffmpeg.exe
+onefile-version/bin/ffprobe.exe
+```
+
+To force a fresh download:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts\setup-ffmpeg.ps1 -Force
+```
+
+To use another FFmpeg archive URL:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts\setup-ffmpeg.ps1 -DownloadUrl "https://example.com/ffmpeg.zip"
+```
 
 For source runs, the app searches for `ffmpeg.exe` and `ffprobe.exe` in this order:
 
@@ -61,15 +114,6 @@ For source runs, the app searches for `ffmpeg.exe` and `ffprobe.exe` in this ord
 3. Application root `bin\`
 4. PyInstaller bundled root `bin\`
 5. System `PATH`
-
-For packaging, copy the binaries here before running build scripts:
-
-```text
-portable-folder-version/bin/ffmpeg.exe
-portable-folder-version/bin/ffprobe.exe
-onefile-version/bin/ffmpeg.exe
-onefile-version/bin/ffprobe.exe
-```
 
 The `.gitkeep` files keep the `bin` directories in Git. The `.exe` binaries are ignored and should not be committed.
 
@@ -262,7 +306,13 @@ onefile-version/*.spec
 
 ### Build script says FFmpeg is missing
 
-Copy `ffmpeg.exe` and `ffprobe.exe` to the relevant `bin` folder.
+Run:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts\setup-ffmpeg.ps1
+```
+
+Or manually copy `ffmpeg.exe` and `ffprobe.exe` to the relevant `bin` folder.
 
 ### One-file build cannot overwrite EXE
 
@@ -274,5 +324,4 @@ PowerShell output encoding may be mismatched, or the file encoding may need veri
 
 ### `--self-test` fails in source mode
 
-Check whether FFmpeg and FFprobe are in one of the search paths or on `PATH`.
-
+Check whether FFmpeg and FFprobe are in one of the search paths or on `PATH`, or run `scripts\setup-ffmpeg.ps1`.

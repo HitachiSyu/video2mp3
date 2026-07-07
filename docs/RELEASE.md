@@ -17,7 +17,13 @@ The portable folder build is better for startup speed. The single-file EXE is ea
 git status --short
 ```
 
-2. Confirm FFmpeg binaries exist locally.
+2. Prepare FFmpeg if needed.
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts\setup-ffmpeg.ps1
+```
+
+3. Confirm FFmpeg binaries exist locally.
 
 ```powershell
 Test-Path portable-folder-version\bin\ffmpeg.exe
@@ -26,21 +32,21 @@ Test-Path onefile-version\bin\ffmpeg.exe
 Test-Path onefile-version\bin\ffprobe.exe
 ```
 
-3. Run source checks.
+4. Run source checks.
 
 ```powershell
 python -m py_compile src\video_tool_app.py
 python src\video_tool_app.py --smoke-test
 ```
 
-4. Build both variants.
+5. Build both variants.
 
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File portable-folder-version\build-portable.ps1
 powershell -NoProfile -ExecutionPolicy Bypass -File onefile-version\build-onefile.ps1
 ```
 
-5. Verify built executables.
+6. Verify built executables.
 
 ```powershell
 .\portable-folder-version\dist\Video2MP3\Video2MP3.exe --self-test
@@ -49,7 +55,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File onefile-version\build-onefil
 .\onefile-version\dist\Video2MP3.exe --smoke-test
 ```
 
-6. Manually open the UI and check:
+7. Manually open the UI and check:
 
 - Default language is Japanese.
 - Language switcher changes to Chinese and English.
@@ -76,31 +82,35 @@ Single-file artifact:
 onefile-version/dist/Video2MP3.exe
 ```
 
-## Suggested Packaging For GitHub Releases
+## Package Release Assets
 
-Portable folder:
+Create a portable zip and copied one-file EXE from the repository root:
 
-```text
-Video2MP3-portable-folder.zip
+```powershell
+Compress-Archive -LiteralPath portable-folder-version\dist\Video2MP3 -DestinationPath Video2MP3-portable-folder.zip -Force
+Copy-Item -LiteralPath onefile-version\dist\Video2MP3.exe -Destination Video2MP3-onefile.exe -Force
 ```
 
-Contents should be the full `Video2MP3` folder from:
-
-```text
-portable-folder-version/dist/Video2MP3/
-```
-
-Single file:
+Recommended GitHub Release assets:
 
 ```text
 Video2MP3-onefile.exe
+Video2MP3-portable-folder.zip
 ```
 
-Source archive:
+Do not commit these generated release assets to Git.
 
-- Use GitHub-generated source archive, or upload a source zip without ignored build artifacts.
+## Create GitHub Release
 
-Exact release naming/versioning scheme: 未确认.
+If GitHub CLI is installed and authenticated:
+
+```powershell
+gh release create v0.1.0 Video2MP3-onefile.exe Video2MP3-portable-folder.zip --title "Video2MP3 v0.1.0" --notes "Initial packaged release."
+```
+
+The exact release tag/version is 未确认 and should be chosen by the maintainer.
+
+If GitHub CLI is not available, create the release from the GitHub web UI and upload the same two files.
 
 ## License / Legal Notes
 
@@ -135,7 +145,7 @@ Push current branch with upstream if needed:
 git push --set-upstream origin master
 ```
 
-## Files That Should Not Be Released Through Git
+## Files That Should Not Be Committed
 
 These can be attached to GitHub Releases, but should not be committed:
 
@@ -148,6 +158,9 @@ portable-folder-version/bin/ffmpeg.exe
 portable-folder-version/bin/ffprobe.exe
 onefile-version/bin/ffmpeg.exe
 onefile-version/bin/ffprobe.exe
+Video2MP3-onefile.exe
+Video2MP3-portable-folder.zip
+tmp/
 ```
 
 ## Files That Should Be In Git
@@ -171,6 +184,7 @@ portable-folder-version/README.md
 portable-folder-version/bin/.gitkeep
 portable-folder-version/build-portable.ps1
 portable-folder-version/launch.bat
+scripts/setup-ffmpeg.ps1
 src/video_tool_app.py
 ```
 
@@ -184,4 +198,3 @@ If a release build has a problem:
 4. Upload corrected artifacts with a clear note.
 
 There is no automatic updater in the app. User update flow is manual download/replacement.
-

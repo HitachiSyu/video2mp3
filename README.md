@@ -1,13 +1,13 @@
 # Video2MP3
 
-Video2MP3 は、ローカル環境で動作するシンプルなデスクトップツールです。
+Video2MP3 は、ローカル PC 上で動画圧縮と MP3 抽出を行うシンプルな Windows デスクトップアプリです。
 
 主な用途は次の 2 つです。
 
 - 動画を MP4 に圧縮する
 - 動画から音声を抽出して MP3 に変換する
 
-ファイルをサーバーへアップロードする必要はありません。すべての処理はローカル PC 上で FFmpeg を使って実行されます。
+動画ファイルをサーバーへアップロードする必要はありません。処理はすべてローカル PC 上で FFmpeg を使って実行されます。
 
 ## 機能
 
@@ -16,106 +16,39 @@ Video2MP3 は、ローカル環境で動作するシンプルなデスクトッ�
 - MP3 音声として出力
 - 動画圧縮の品質プリセット
   - 高品質
-  - 推奨
+  - おすすめ
   - 小サイズ
-- 動画圧縮時に音声を残すかどうかを選択可能
-- 大きな動画では、最初に処理中インジケーターを表示し、動画の長さを取得できた後にパーセント表示へ切り替え
+- 動画圧縮時に音声を残すかどうかを選択
+- 高速モード
+- 推定出力サイズの表示
+- FFmpeg の進捗表示
+- 処理キャンセル
+- UI 言語切り替え
+  - 日本語
+  - 中文
+  - English
 
 ## 2 つの配布形式
 
-このプロジェクトには、試しやすいように 2 種類のビルドを残しています。
+| 形式 | パス | 特徴 |
+| --- | --- | --- |
+| ポータブルフォルダー版 | `portable-folder-version/dist/Video2MP3/Video2MP3.exe` | 起動が比較的速い。フォルダー全体を移動する必要があります。 |
+| 単一 EXE 版 | `onefile-version/dist/Video2MP3.exe` | 1 つの EXE だけでコピーしやすい。初回起動はやや遅くなりやすいです。 |
 
-| 形式 | パス | 特徴 | 向いている用途 |
-| --- | --- | --- | --- |
-| ポータブルフォルダ版 | `portable-folder-version/dist/Video2MP3/Video2MP3.exe` | 起動が速い。フォルダ全体を保持する必要がある | 自分用に継続利用する、USB メモリやクラウド同期フォルダに置く |
-| 単一 EXE 版 | `onefile-version/dist/Video2MP3.exe` | EXE 1 つだけでコピーしやすい。起動はポータブルフォルダ版より遅くなりやすい | 他の PC にすぐ持っていく、人に渡す |
+## 別 PC で開発環境を作る最短手順
 
-簡単に言うと：
-
-- 起動速度を優先するなら、ポータブルフォルダ版
-- コピーしやすさを優先するなら、単一 EXE 版
-
-## 使い方
-
-### ポータブルフォルダ版
-
-実行ファイル：
-
-```text
-portable-folder-version/dist/Video2MP3/Video2MP3.exe
-```
-
-別の PC に移す場合は、次のフォルダ全体をコピーしてください。
-
-```text
-portable-folder-version/dist/Video2MP3/
-```
-
-`Video2MP3.exe` だけをコピーしても動作しません。ポータブルフォルダ版は、同じフォルダ内の `_internal` にある実行時ファイルを利用します。
-
-### 単一 EXE 版
-
-実行ファイル：
-
-```text
-onefile-version/dist/Video2MP3.exe
-```
-
-単一 EXE 版は起動時に内部の実行環境を展開します。また、FFmpeg 関連の実行ファイルは次の場所にキャッシュされます。
-
-```text
-%LOCALAPPDATA%\Video2MP3\
-```
-
-## 技術構成
-
-- GUI：PySide6 / Qt
-- 動画処理：FFmpeg
-- パッケージング：PyInstaller
-- 主な対象環境：Windows
-
-動画圧縮は H.264 + CRF を利用しています。
-
-品質プリセットの目安：
-
-- 高品質：`crf 20`
-- 推奨：`crf 23`
-- 小サイズ：`crf 28`
-
-MP3 抽出には `libmp3lame` の高品質 VBR 設定を利用しています。
-
-## ソースから実行する
-
-Python と PySide6 が必要です。
+新しい PC や新しい Codex セッションで開発を続ける場合は、まずこの順番で進めます。
 
 ```powershell
-python -m pip install PySide6
+git clone https://github.com/HitachiSyu/video2mp3.git
+cd video2mp3
+python -m pip install -r requirements.txt
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts\setup-ffmpeg.ps1
+python -m py_compile src\video_tool_app.py
+python src\video_tool_app.py --smoke-test
 ```
 
-実行：
-
-```powershell
-python src\video_tool_app.py
-```
-
-ソースから実行する場合は、`ffmpeg.exe` と `ffprobe.exe` が見つかる必要があります。
-
-アプリは次の順に探します。
-
-- `%LOCALAPPDATA%\Video2MP3\`
-- カレントディレクトリの `bin\`
-- アプリ本体ディレクトリの `bin\`
-- システムの `PATH`
-
-## ビルド
-
-PyInstaller をインストールします。
-
-```powershell
-python -m pip install pyinstaller
-```
-
-ビルド前に、次の場所へ FFmpeg 関連ファイルを配置してください。
+FFmpeg は Git にコミットしていません。`scripts/setup-ffmpeg.ps1` が FFmpeg をダウンロードし、次の場所へ配置します。
 
 ```text
 portable-folder-version/bin/ffmpeg.exe
@@ -124,22 +57,106 @@ onefile-version/bin/ffmpeg.exe
 onefile-version/bin/ffprobe.exe
 ```
 
-ポータブルフォルダ版をビルド：
+このため、別 PC でも GitHub からソースを取得し、セットアップスクリプトを実行すれば開発を再開できます。
+
+## ソースから起動
+
+```powershell
+python src\video_tool_app.py
+```
+
+FFmpeg / FFprobe が見つかるか確認するには次を実行します。
+
+```powershell
+python src\video_tool_app.py --self-test
+```
+
+正常なら `ok` と表示されます。
+
+## ビルド
+
+事前に FFmpeg を準備します。
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts\setup-ffmpeg.ps1
+```
+
+ポータブルフォルダー版をビルドします。
 
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File portable-folder-version\build-portable.ps1
 ```
 
-単一 EXE 版をビルド：
+単一 EXE 版をビルドします。
 
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File onefile-version\build-onefile.ps1
 ```
 
+## ビルド後の確認
+
+```powershell
+.\portable-folder-version\dist\Video2MP3\Video2MP3.exe --self-test
+.\portable-folder-version\dist\Video2MP3\Video2MP3.exe --smoke-test
+.\onefile-version\dist\Video2MP3.exe --self-test
+.\onefile-version\dist\Video2MP3.exe --smoke-test
+```
+
+## GitHub Releases での配布
+
+実行ファイルやポータブル版 zip は Git リポジトリに直接コミットしません。GitHub Releases の添付ファイルとして配布します。
+
+推奨する Release 添付ファイル:
+
+- `Video2MP3-onefile.exe`
+- `Video2MP3-portable-folder.zip`
+
+## 技術構成
+
+- GUI: PySide6 / Qt
+- 動画処理: FFmpeg / FFprobe
+- パッケージング: PyInstaller
+- 主な対象環境: Windows
+
+動画圧縮は H.264 + CRF を使用します。
+
+品質プリセット:
+
+- 高品質: `crf 20`
+- おすすめ: `crf 23`
+- 小サイズ: `crf 28`
+
+MP3 抽出には `libmp3lame` の高品質 VBR 設定を使用します。
+
+## リポジトリに入れないもの
+
+次のファイルは `.gitignore` で除外しています。
+
+```text
+portable-folder-version/bin/*.exe
+onefile-version/bin/*.exe
+portable-folder-version/build/
+portable-folder-version/dist/
+onefile-version/build/
+onefile-version/dist/
+ffmpeg-release-essentials.zip
+ffmpeg-extracted/
+tmp/
+__pycache__/
+```
+
+FFmpeg やビルド済み EXE は大きいため、Git の履歴に入れず、必要に応じてセットアップスクリプトまたは GitHub Releases から取得します。
+
+## 詳細ドキュメント
+
+開発を引き継ぐ場合は、次の順に読むと状況を把握しやすいです。
+
+1. `AGENTS.md`
+2. `docs/HANDOVER.md`
+3. `docs/DEVELOPMENT.md`
+4. `docs/RELEASE.md`
+5. `src/video_tool_app.py`
+
 ## 注意
 
-元の動画がすでに十分圧縮されている場合、再圧縮してもファイルサイズがあまり小さくならないことがあります。場合によっては、サイズが大きくなることもあります。
-
-圧縮結果は、元動画のコーデック、ビットレート、解像度、映像の複雑さ、選択した品質プリセットによって変わります。
-
-このプロジェクトは FFmpeg を利用します。FFmpeg を同梱して配布する場合は、利用している FFmpeg ビルドのライセンス条件を確認してください。
+FFmpeg を同梱して配布する場合は、使用している FFmpeg ビルドのライセンス条件を確認してください。現在の FFmpeg ビルド元とライセンス状態は未確認です。

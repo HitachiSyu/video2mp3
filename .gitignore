@@ -21,3 +21,7 @@ onefile-version/*.spec
 
 # Local app/cache artifacts
 *.log
+
+# Local release assets
+Video2MP3-onefile.exe
+Video2MP3-portable-folder.zip

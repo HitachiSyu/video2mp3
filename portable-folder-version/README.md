@@ -1,38 +1,51 @@
-# Video2MP3 ポータブルフォルダ版
+# Video2MP3 ポータブルフォルダー版
 
-このディレクトリは、ポータブルフォルダ版のビルドと確認に使います。
+このディレクトリは、ポータブルフォルダー版のビルドと確認に使います。
 
-## 直接実行
+## 実行ファイル
+
+ビルド後の実行ファイル:
 
 ```text
 portable-folder-version/dist/Video2MP3/Video2MP3.exe
 ```
 
-別の PC に移す場合は、次のフォルダ全体をコピーしてください。
+別の PC に移す場合は、次のフォルダー全体をコピーしてください。
 
 ```text
 portable-folder-version/dist/Video2MP3/
 ```
 
-`Video2MP3.exe` だけをコピーしても動作しません。ポータブルフォルダ版は、同じフォルダ内の `_internal` にある実行時ファイルを利用します。
+`Video2MP3.exe` だけをコピーしても動作しません。ポータブルフォルダー版は同じフォルダー内の `_internal` にある実行時ファイルを利用します。
 
-## ビルド
+## FFmpeg の準備
 
-ビルド前に FFmpeg 関連ファイルを配置してください。
+リポジトリルートから次を実行します。
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts\setup-ffmpeg.ps1
+```
+
+このスクリプトが次のファイルを配置します。
 
 ```text
 portable-folder-version/bin/ffmpeg.exe
 portable-folder-version/bin/ffprobe.exe
 ```
 
-ビルドコマンド：
+これらの `.exe` は Git にコミットしません。
+
+## ビルド
+
+リポジトリルートから実行します。
 
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File portable-folder-version\build-portable.ps1
 ```
 
-ビルド成果物：
+## 確認
 
-```text
-portable-folder-version/dist/Video2MP3/Video2MP3.exe
+```powershell
+.\portable-folder-version\dist\Video2MP3\Video2MP3.exe --self-test
+.\portable-folder-version\dist\Video2MP3\Video2MP3.exe --smoke-test
 ```
