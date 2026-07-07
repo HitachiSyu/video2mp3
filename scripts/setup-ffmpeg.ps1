@@ -1,9 +1,9 @@
-$ErrorActionPreference = "Stop"
-
 param(
     [string]$DownloadUrl = "https://www.gyan.dev/ffmpeg/builds/ffmpeg-release-essentials.zip",
     [switch]$Force
 )
+
+$ErrorActionPreference = "Stop"
 
 $scriptRoot = Split-Path -Parent $MyInvocation.MyCommand.Path
 $projectRoot = Split-Path -Parent $scriptRoot
@@ -16,7 +16,9 @@ $onefileBin = Join-Path $projectRoot "onefile-version\bin"
 
 New-Item -ItemType Directory -Force -Path $tmpRoot, $extractRoot, $portableBin, $onefileBin | Out-Null
 
-if ($Force -or !(Test-Path $zipPath)) {
+$hasDownload = (Test-Path $zipPath) -and ((Get-Item -LiteralPath $zipPath).Length -gt 0)
+
+if ($Force -or !$hasDownload) {
     Write-Host "Downloading FFmpeg..."
     Write-Host $DownloadUrl
     [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12

@@ -6,7 +6,7 @@ $source = Join-Path $projectRoot "src\video_tool_app.py"
 $bin = Join-Path $root "bin"
 $dist = Join-Path $root "dist"
 $assets = Join-Path $projectRoot "assets"
-$icon = Join-Path $assets "video2mp3.ico"
+$icon = Join-Path $assets "app-icon.ico"
 
 if (!(Test-Path (Join-Path $bin "ffmpeg.exe"))) {
     throw "Missing portable-folder-version\bin\ffmpeg.exe"
@@ -17,10 +17,10 @@ if (!(Test-Path (Join-Path $bin "ffprobe.exe"))) {
 }
 
 if (!(Test-Path $icon)) {
-    throw "Missing assets\video2mp3.ico"
+    throw "Missing assets\app-icon.ico"
 }
 
-python -m PyInstaller `
+py -m PyInstaller `
     --noconfirm `
     --clean `
     --onedir `

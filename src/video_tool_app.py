@@ -8,7 +8,7 @@ import time
 from pathlib import Path
 
 from PySide6.QtCore import QObject, QProcess, QProcessEnvironment, QTimer, Qt, QThread, Signal
-from PySide6.QtGui import QIcon
+from PySide6.QtGui import QColor, QIcon, QPainter, QPixmap
 from PySide6.QtWidgets import (
     QApplication,
     QButtonGroup,
@@ -422,11 +422,31 @@ class ChoiceCard(QFrame):
         self.subtitle_label.setText(subtitle)
 
 
+class BackgroundWidget(QWidget):
+    def __init__(self, image_path: Path) -> None:
+        super().__init__()
+        self.background = QPixmap(str(image_path))
+
+    def paintEvent(self, event) -> None:  # type: ignore[override]
+        painter = QPainter(self)
+        painter.fillRect(self.rect(), QColor("#f5f1ea"))
+        if not self.background.isNull():
+            scaled = self.background.scaled(
+                self.size(),
+                Qt.KeepAspectRatioByExpanding,
+                Qt.SmoothTransformation,
+            )
+            x = (self.width() - scaled.width()) // 2
+            y = (self.height() - scaled.height()) // 2
+            painter.drawPixmap(x, y, scaled)
+        painter.end()
+
+
 class MainWindow(QMainWindow):
     def __init__(self) -> None:
         super().__init__()
         self.setWindowTitle("Video2MP3")
-        icon = QIcon(str(resource_path("assets/video2mp3.ico")))
+        icon = QIcon(str(resource_path("assets/app-icon.ico")))
         self.setWindowIcon(icon)
         self.resize(980, 760)
         self.setMinimumSize(960, 740)
@@ -474,7 +494,8 @@ class MainWindow(QMainWindow):
         self.apply_language()
 
     def build_ui(self) -> None:
-        root = QWidget()
+        root = BackgroundWidget(resource_path("assets/app-background.png"))
+        root.setObjectName("root")
         outer = QVBoxLayout(root)
         outer.setContentsMargins(28, 24, 28, 24)
         outer.setSpacing(18)
@@ -666,27 +687,27 @@ class MainWindow(QMainWindow):
                 line-height: 1.4;
             }
             QFrame#panel {
-                background: #ffffff;
-                border: 1px solid #e2ddd3;
+                background: rgba(255, 255, 255, 128);
+                border: 1px solid rgba(226, 221, 211, 128);
                 border-radius: 8px;
             }
             QFrame#choiceCard {
-                background: #fbfaf7;
-                border: 1px solid #e8e2d9;
+                background: rgba(251, 250, 247, 128);
+                border: 1px solid rgba(232, 226, 217, 128);
                 border-radius: 8px;
             }
             QFrame#choiceCard[selected="true"] {
-                background: #eef7f5;
+                background: rgba(238, 247, 245, 140);
                 border: 1px solid #2f6f73;
             }
             QFrame#choiceCard:disabled {
-                background: #f1eee8;
-                border: 1px solid #e0dbd2;
+                background: rgba(241, 238, 232, 110);
+                border: 1px solid rgba(224, 219, 210, 110);
                 color: #9b9489;
             }
             QLineEdit {
-                background: #ffffff;
-                border: 1px solid #d7d1c6;
+                background: rgba(255, 255, 255, 140);
+                border: 1px solid rgba(215, 209, 198, 140);
                 border-radius: 6px;
                 padding: 10px 12px;
                 selection-background-color: #2f6f73;
@@ -695,18 +716,18 @@ class MainWindow(QMainWindow):
                 border: 1px solid #2f6f73;
             }
             QPushButton {
-                background: #ffffff;
-                border: 1px solid #cfc7ba;
+                background: rgba(255, 255, 255, 140);
+                border: 1px solid rgba(207, 199, 186, 140);
                 border-radius: 6px;
                 padding: 10px 16px;
                 font-weight: 600;
             }
             QPushButton:hover {
-                background: #f4f0e8;
+                background: rgba(244, 240, 232, 160);
             }
             QPushButton:disabled {
                 color: #9b9489;
-                background: #eee9df;
+                background: rgba(238, 233, 223, 120);
             }
             QPushButton#primaryButton {
                 background: #2f6f73;
@@ -719,8 +740,8 @@ class MainWindow(QMainWindow):
                 background: #285f62;
             }
             QComboBox {
-                background: #ffffff;
-                border: 1px solid #cfc7ba;
+                background: rgba(255, 255, 255, 140);
+                border: 1px solid rgba(207, 199, 186, 140);
                 border-radius: 6px;
                 padding: 8px 10px;
             }
@@ -740,7 +761,7 @@ class MainWindow(QMainWindow):
                 margin-right: 10px;
             }
             QProgressBar {
-                background: #ece5d9;
+                background: rgba(236, 229, 217, 128);
                 border: none;
                 border-radius: 6px;
                 height: 12px;
@@ -758,7 +779,7 @@ class MainWindow(QMainWindow):
                 width: 17px;
                 height: 17px;
                 border: 1px solid #9d9588;
-                background: #ffffff;
+                background: rgba(255, 255, 255, 150);
             }
             QRadioButton::indicator {
                 border-radius: 9px;
@@ -775,16 +796,16 @@ class MainWindow(QMainWindow):
                 height: 16px;
                 border: 1px solid #9d9588;
                 border-radius: 3px;
-                background: #ffffff;
+                background: rgba(255, 255, 255, 150);
             }
             QCheckBox::indicator:checked {
                 border: 1px solid #2f6f73;
-                background: #ffffff;
+                background: rgba(255, 255, 255, 150);
                 image: url("__CHECK_ICON__");
             }
             QCheckBox::indicator:disabled {
                 border: 1px solid #d4cec3;
-                background: #f4f0e8;
+                background: rgba(244, 240, 232, 115);
             }
             """.replace("__CHECK_ICON__", check_icon)
         )
@@ -1127,7 +1148,7 @@ def main() -> None:
 
     app = QApplication(sys.argv)
     app.setApplicationName(APP_NAME)
-    app.setWindowIcon(QIcon(str(resource_path("assets/video2mp3.ico"))))
+    app.setWindowIcon(QIcon(str(resource_path("assets/app-icon.ico"))))
     window = MainWindow()
     window.show()
     if "--smoke-test" in sys.argv:
