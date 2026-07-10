@@ -1,16 +1,21 @@
 # Video2MP3
 
 <p align="center">
-  <img src="assets/video2mp3.png" alt="Video2MP3 icon" width="160">
+  <img src="バックグラウンド.png" alt="Video2MP3 background" width="100%">
+</p>
+
+<p align="center">
+  <img src="アイコン.png" alt="Video2MP3 icon" width="180">
 </p>
 
 <p align="center">
   <strong>ローカル PC 上で動画圧縮と MP3 抽出を行うシンプルな Windows デスクトップアプリ</strong>
 </p>
 
-> アイコン画像: [`assets/video2mp3.png`](assets/video2mp3.png)  
+> アイコン画像: [`アイコン.png`](アイコン.png)  
+> 背景画像: [`バックグラウンド.png`](バックグラウンド.png)  
+> 旧アイコン画像: [`assets/video2mp3.png`](assets/video2mp3.png)  
 > Windows アイコン: [`assets/video2mp3.ico`](assets/video2mp3.ico)  
-> 背景画像: 未確認。現在のリポジトリには背景用として分離された画像ファイルはありません。
 
 ## 概要
 
