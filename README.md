@@ -1,5 +1,19 @@
 # Video2MP3
 
+<p align="center">
+  <img src="assets/video2mp3.png" alt="Video2MP3 icon" width="160">
+</p>
+
+<p align="center">
+  <strong>ローカル PC 上で動画圧縮と MP3 抽出を行うシンプルな Windows デスクトップアプリ</strong>
+</p>
+
+> アイコン画像: [`assets/video2mp3.png`](assets/video2mp3.png)  
+> Windows アイコン: [`assets/video2mp3.ico`](assets/video2mp3.ico)  
+> 背景画像: 未確認。現在のリポジトリには背景用として分離された画像ファイルはありません。
+
+## 概要
+
 Video2MP3 は、ローカル PC 上で動画圧縮と MP3 抽出を行うシンプルな Windows デスクトップアプリです。
 
 主な用途は次の 2 つです。
