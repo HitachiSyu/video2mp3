@@ -20,7 +20,7 @@ if (!(Test-Path $icon)) {
     throw "Missing assets\app-icon.ico"
 }
 
-py -m PyInstaller `
+python -m PyInstaller `
     --noconfirm `
     --clean `
     --onedir `

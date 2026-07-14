@@ -145,7 +145,11 @@ powershell -NoProfile -ExecutionPolicy Bypass -File onefile-version\build-onefil
 - おすすめ: `crf 23`
 - 小サイズ: `crf 28`
 
-MP3 抽出には `libmp3lame` の高品質 VBR 設定を使用します。
+MP3 抽出は右側の音質プリセットで切り替えます。
+
+- 高品質: `libmp3lame -q:a 2` の VBR
+- おすすめ: `128k`
+- 小サイズ: `64k`
 
 ## リポジトリに入れないもの
 

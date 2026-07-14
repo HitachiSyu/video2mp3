@@ -34,15 +34,21 @@ APP_NAME = "Video2MP3"
 CACHE_DIR = Path(os.environ.get("LOCALAPPDATA", Path.home())) / APP_NAME
 
 PRESETS = {
-    "high": {"crf": "20", "preset": "slow", "audio": "160k", "ratio": 0.75},
-    "balanced": {"crf": "23", "preset": "medium", "audio": "128k", "ratio": 0.5},
-    "small": {"crf": "28", "preset": "fast", "audio": "96k", "ratio": 0.3},
+    "high": {"crf": "20", "preset": "slow", "audio": "128k", "ratio": 0.75},
+    "balanced": {"crf": "23", "preset": "medium", "audio": "96k", "ratio": 0.5},
+    "small": {"crf": "28", "preset": "fast", "audio": "64k", "ratio": 0.3},
 }
 
 FAST_PRESETS = {
     "high": "medium",
     "balanced": "fast",
     "small": "veryfast",
+}
+
+AUDIO_PRESETS = {
+    "high": {"args": ["-codec:a", "libmp3lame", "-q:a", "2"], "estimate_bps": 192_000},
+    "balanced": {"args": ["-codec:a", "libmp3lame", "-b:a", "128k"], "estimate_bps": 128_000},
+    "small": {"args": ["-codec:a", "libmp3lame", "-b:a", "64k"], "estimate_bps": 64_000},
 }
 
 LANGUAGES = {
@@ -68,12 +74,16 @@ I18N = {
         "save_as": "保存先",
         "status_section": "処理状況",
         "quality": "品質プリセット",
+        "audio_quality": "音質プリセット",
         "preset_high_label": "高品質",
         "preset_high_hint": "元画質に近い、ファイル大きめ",
         "preset_balanced_label": "おすすめ",
         "preset_balanced_hint": "日常圧縮の標準設定",
         "preset_small_label": "小サイズ",
         "preset_small_hint": "ファイルサイズを優先して縮小",
+        "audio_preset_high_hint": "高品質 VBR、音楽や素材向け",
+        "audio_preset_balanced_hint": "128 kbps、普段使いの標準設定",
+        "audio_preset_small_hint": "64 kbps、音声中心で小さく保存",
         "options": "オプション",
         "keep_audio": "動画圧縮時に音声を残す",
         "fast_mode": "高速モード",
@@ -82,7 +92,8 @@ I18N = {
         "estimate_unknown": "推定出力サイズ：不明",
         "estimate_value": "推定出力サイズ：約 {size}",
         "note_fast": "高速モードは圧縮速度を上げますが、ファイルは通常モードより約 5% - 20% 大きくなることがあります。",
-        "note_with_original": "動画圧縮は H.264 + CRF、MP3 は高品質 VBR を使用します。元ファイル：{size}。推定値は参考です。",
+        "note_audio": "MP3 抽出は選択した音質設定を使用します。音声中心なら小サイズでも十分な場合があります。",
+        "note_with_original": "動画圧縮は H.264 + CRF、MP3 は選択した音質設定を使用します。元ファイル：{size}。推定値は参考です。",
         "ready": "動画ファイルを選択して開始",
         "ffmpeg_missing": "FFmpeg: 見つかりません。bin フォルダーに入れてください",
         "dialog_open_title": "動画ファイルを選択",
@@ -125,12 +136,16 @@ I18N = {
         "save_as": "保存为",
         "status_section": "处理状态",
         "quality": "质量档位",
+        "audio_quality": "音质档位",
         "preset_high_label": "高质量",
         "preset_high_hint": "更接近原画，文件较大",
         "preset_balanced_label": "推荐",
         "preset_balanced_hint": "日常压缩的默认选择",
         "preset_small_label": "小体积",
         "preset_small_hint": "优先缩小体积",
+        "audio_preset_high_hint": "高质量 VBR，适合音乐和素材",
+        "audio_preset_balanced_hint": "128 kbps，日常听感的默认选择",
+        "audio_preset_small_hint": "64 kbps，适合人声并优先缩小体积",
         "options": "选项",
         "keep_audio": "压缩视频时保留音频",
         "fast_mode": "快速模式",
@@ -139,7 +154,8 @@ I18N = {
         "estimate_unknown": "预计输出大小：未知",
         "estimate_value": "预计输出大小：约 {size}",
         "note_fast": "快速模式会提升压缩速度，但文件通常会比普通模式大约 5% - 20%。",
-        "note_with_original": "视频压缩使用 H.264 + CRF；MP3 使用高质量 VBR。原文件：{size}。预计值仅供参考。",
+        "note_audio": "MP3 提取会使用所选音质设置。以人声为主时，小体积通常也够用。",
+        "note_with_original": "视频压缩使用 H.264 + CRF；MP3 使用所选音质设置。原文件：{size}。预计值仅供参考。",
         "ready": "选择视频文件后开始处理",
         "ffmpeg_missing": "FFmpeg: 未找到，请放入 bin 目录",
         "dialog_open_title": "选择视频文件",
@@ -182,12 +198,16 @@ I18N = {
         "save_as": "Save As",
         "status_section": "Status",
         "quality": "Quality Preset",
+        "audio_quality": "Audio Quality",
         "preset_high_label": "High Quality",
         "preset_high_hint": "Closer to original quality, larger file",
         "preset_balanced_label": "Recommended",
         "preset_balanced_hint": "Default choice for everyday compression",
         "preset_small_label": "Small Size",
         "preset_small_hint": "Prioritize smaller file size",
+        "audio_preset_high_hint": "High-quality VBR for music and source clips",
+        "audio_preset_balanced_hint": "128 kbps, default everyday listening quality",
+        "audio_preset_small_hint": "64 kbps, smaller files for voice-first audio",
         "options": "Options",
         "keep_audio": "Keep audio when compressing video",
         "fast_mode": "Fast Mode",
@@ -196,7 +216,8 @@ I18N = {
         "estimate_unknown": "Estimated output size: unknown",
         "estimate_value": "Estimated output size: about {size}",
         "note_fast": "Fast mode improves compression speed, but files are usually about 5% - 20% larger than normal mode.",
-        "note_with_original": "Video compression uses H.264 + CRF; MP3 uses high-quality VBR. Source file: {size}. Estimates are for reference only.",
+        "note_audio": "MP3 extraction uses the selected audio quality. Small size can be enough for voice-first audio.",
+        "note_with_original": "Video compression uses H.264 + CRF; MP3 uses the selected audio quality. Source file: {size}. Estimates are for reference only.",
         "ready": "Choose a video file to start",
         "ffmpeg_missing": "FFmpeg: not found. Put it in the bin folder",
         "dialog_open_title": "Choose Video File",
@@ -816,6 +837,9 @@ class MainWindow(QMainWindow):
 
     def preset_text(self, key: str) -> tuple[str, str]:
         prefix = "preset_balanced" if key == "balanced" else f"preset_{key}"
+        if self.mode == "mp3":
+            audio_prefix = "audio_preset_balanced" if key == "balanced" else f"audio_preset_{key}"
+            return self.t(f"{prefix}_label"), self.t(f"{audio_prefix}_hint")
         return self.t(f"{prefix}_label"), self.t(f"{prefix}_hint")
 
     def language_changed(self, *_args) -> None:
@@ -838,6 +862,8 @@ class MainWindow(QMainWindow):
         self.cancel_button.setText(self.t("cancel"))
         for key, label in self.section_labels.items():
             label.setText(self.t(key))
+        if "quality" in self.section_labels and self.mode == "mp3":
+            self.section_labels["quality"].setText(self.t("audio_quality"))
         self.mode_cards["compress"].set_texts(self.t("mode_compress_title"), self.t("mode_compress_hint"))
         self.mode_cards["mp3"].set_texts(self.t("mode_mp3_title"), self.t("mode_mp3_hint"))
         for key, card in self.quality_cards.items():
@@ -856,24 +882,23 @@ class MainWindow(QMainWindow):
         self.mode = button.property("mode") or "compress"
         for key, card in self.mode_cards.items():
             card.set_selected(key == self.mode)
+        if "quality" in self.section_labels:
+            self.section_labels["quality"].setText(self.t("audio_quality") if self.mode == "mp3" else self.t("quality"))
         self.sync_quality_enabled()
         self.sync_acceleration_enabled()
         self.refresh_output()
         self.update_estimate_text()
 
     def quality_changed(self, button: QRadioButton) -> None:
-        if self.mode == "mp3":
-            return
         self.quality = button.property("quality") or "balanced"
         for key, card in self.quality_cards.items():
             card.set_selected(key == self.quality)
         self.update_estimate_text()
 
     def sync_quality_enabled(self) -> None:
-        enabled = self.mode == "compress"
         for key, card in self.quality_cards.items():
-            card.setEnabled(enabled)
-            card.set_selected(enabled and key == self.quality)
+            card.setEnabled(True)
+            card.set_selected(key == self.quality)
         self.update_estimate_text()
 
     def sync_acceleration_enabled(self) -> None:
@@ -887,7 +912,7 @@ class MainWindow(QMainWindow):
                 _, hint = self.preset_text(key)
                 card.set_subtitle(hint)
             self.estimate_label.setText(self.t("estimate_choose"))
-            self.note.setText(self.t("note_fast"))
+            self.note.setText(self.t("note_audio") if self.mode == "mp3" else self.t("note_fast"))
             return
 
         original_size = self.media_info.get("size") or 0
@@ -897,7 +922,8 @@ class MainWindow(QMainWindow):
             card.set_subtitle(hint)
 
         if self.mode == "mp3":
-            mp3_size = duration * 192_000 / 8 if duration else 0
+            audio_preset = AUDIO_PRESETS[self.quality]
+            mp3_size = duration * audio_preset["estimate_bps"] / 8 if duration else 0
             estimate_text = self.t("estimate_value", size=format_size(mp3_size)) if mp3_size else self.t("estimate_unknown")
         else:
             preset = PRESETS[self.quality]
@@ -979,7 +1005,7 @@ class MainWindow(QMainWindow):
             raise RuntimeError(self.t("missing_ffmpeg_error"))
         base = [str(ffmpeg), "-y", "-hide_banner", "-i", str(input_file)]
         if self.mode == "mp3":
-            return base + ["-vn", "-codec:a", "libmp3lame", "-q:a", "2", str(output_file)]
+            return base + ["-vn"] + AUDIO_PRESETS[self.quality]["args"] + [str(output_file)]
 
         preset = PRESETS[self.quality]
         cmd = base + [
